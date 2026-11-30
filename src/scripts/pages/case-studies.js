@@ -2,7 +2,8 @@
  * Case studies page:
  *   - all case studies are shown, with an overview at the top
  *   - each case study plays its entrance as it scrolls into view, and its key numbers count up
- *   - "Read the full story" opens and closes the detailed write-up
+ *   - each case study has an animated before/after scene that plays while visible
+ *   - "Read the full story" (inside the developer section) opens the detailed write-up
  */
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -28,15 +29,12 @@ function countUp(el, duration = 1100) {
 const STAGGER = [
   ".cs-kicker",
   "h2",
-  "h3",
   ".cs-lead",
-  ".cs-before",
-  ".cs-ba-arrow",
-  ".cs-after",
-  ".cs-metrics li",
-  ".cs-steps li",
-  ".cs-tools",
-  ".plinks",
+  ".cs-scene",
+  ".cs-plain li",
+  ".cs-why",
+  ".cs-metrics-plain li",
+  ".cs-dev",
 ];
 
 function prepareCards() {
@@ -56,7 +54,7 @@ function revealCard(card) {
   card.classList.remove("is-revealed");
   void card.offsetWidth;
   requestAnimationFrame(() => card.classList.add("is-revealed"));
-  card.querySelectorAll(".cs-metrics b").forEach((b, i) => setTimeout(() => countUp(b), 400 + i * 120));
+  card.querySelectorAll(".cs-metrics-plain b").forEach((b, i) => setTimeout(() => countUp(b), 700 + i * 120));
 }
 
 // "Read the full story" toggles. Without JavaScript the story simply stays open.
@@ -96,3 +94,17 @@ function initScrollReveal() {
 prepareCards();
 initStories();
 initScrollReveal();
+
+// The before/after scenes play while they're on screen (and pause off screen)
+function initScenes() {
+  const scenes = document.querySelectorAll(".cs-scene");
+  if (!scenes.length || reduceMotion || !("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => entry.target.classList.toggle("is-playing", entry.isIntersecting));
+    },
+    { threshold: 0.25 },
+  );
+  scenes.forEach((scene) => io.observe(scene));
+}
+initScenes();

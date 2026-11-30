@@ -809,3 +809,646 @@ body[data-page="case-studies"] .page-head > :nth-child(3) {
   margin: 0 0 8px;
   letter-spacing: normal;
 }
+
+/* =====================================================================
+   Plain-language case studies: animated before/after scene, a three-step
+   story, why it matters, plain numbers, and the technical story for
+   developers in a collapsible section
+   ===================================================================== */
+
+/* ---------- Before / after scene ---------- */
+.cs-scene {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 22px;
+}
+
+.cs-panel {
+  margin: 0;
+  padding: 10px 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+
+.cs-panel-before {
+  background: color-mix(in srgb, #e5484d 6%, var(--paper));
+}
+
+.cs-panel-after {
+  background: color-mix(in srgb, #2e9e6a 7%, var(--paper));
+}
+
+.sc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.cs-panel figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 6px 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.cs-panel figcaption b {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cs-panel-before figcaption b {
+  color: #b03a30;
+}
+
+.cs-panel-after figcaption b {
+  color: #1b6e49;
+}
+
+/* Shapes */
+.sc-card {
+  fill: var(--paper);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.sc-field,
+.sc-piece {
+  fill: color-mix(in srgb, var(--ink) 9%, var(--paper));
+}
+.sc-line {
+  fill: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.sc-btn {
+  fill: var(--ink);
+}
+.sc-bar {
+  fill: color-mix(in srgb, var(--ink) 14%, var(--paper));
+}
+.sc-tray {
+  fill: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+  stroke-width: 1.5;
+}
+.sc-count {
+  font: 700 22px var(--sans, sans-serif);
+  fill: var(--ink);
+}
+.sc-dash {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 25%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+}
+.sc-env rect {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.sc-env path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.sc-x circle,
+.sc-err circle {
+  fill: #e5484d;
+}
+.sc-x path,
+.sc-err path,
+.sc-check path,
+.sc-ok {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sc-check circle {
+  fill: #2e9e6a;
+}
+.sc-warn path:first-child {
+  fill: #f0a020;
+}
+.sc-warn path:last-child {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.sc-shackle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.sc-body {
+  fill: var(--ink);
+}
+.sc-hole {
+  fill: var(--paper);
+}
+.sc-lock-open .sc-body {
+  fill: #c2453a;
+}
+.sc-lock-open .sc-shackle {
+  stroke: #c2453a;
+}
+.sc-shield {
+  fill: color-mix(in srgb, #2e9e6a 16%, transparent);
+  stroke: color-mix(in srgb, #2e9e6a 45%, transparent);
+  stroke-width: 2;
+}
+.sc-user circle {
+  fill: #2e9e6a;
+}
+
+/* Every moving part uses its own box, so it rotates and scales around itself */
+.cs-scene g,
+.cs-scene .sc-piece,
+.cs-scene .sc-shield,
+.cs-scene tspan {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Starting positions (also the still picture when animations don't run) */
+.sc-env-lost {
+  transform: translate(160px, 86px);
+  opacity: 0;
+}
+.sc-env-ok {
+  transform: translate(260px, 104px);
+  opacity: 0;
+}
+.sc-n0 {
+  opacity: 0;
+}
+.sc-lock-open .sc-shackle {
+  transform: translate(6px, -8px) rotate(18deg);
+}
+
+/* ---------- Animations (play while the scene is on screen) ---------- */
+.cs-scene.is-playing .sc-env-lost {
+  animation: sc-lost 4.2s ease-in-out infinite;
+}
+.cs-scene.is-playing .sc-x {
+  animation: sc-pop-x 4.2s ease-in-out infinite;
+}
+.cs-scene.is-playing .sc-env-ok {
+  animation: sc-deliver 4.2s ease-in-out infinite;
+}
+.cs-scene.is-playing .sc-n0 {
+  animation: sc-n0 4.2s steps(1) infinite;
+}
+.cs-scene.is-playing .sc-n1 {
+  animation: sc-n1 4.2s steps(1) infinite;
+}
+.cs-scene.is-playing .sc-inbox {
+  animation: sc-bump 4.2s ease-in-out infinite;
+}
+.cs-scene.is-playing .cs-panel-after .sc-check {
+  animation: sc-pop-check 4.2s ease-in-out infinite;
+}
+
+@keyframes sc-lost {
+  0% {
+    transform: translate(124px, 86px) scale(0.8);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+    transform: translate(124px, 86px) scale(1);
+  }
+  42% {
+    transform: translate(160px, 86px) scale(1);
+    opacity: 1;
+  }
+  52%,
+  100% {
+    transform: translate(166px, 92px) scale(0.4) rotate(25deg);
+    opacity: 0;
+  }
+}
+@keyframes sc-pop-x {
+  0%,
+  46% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  56% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  64%,
+  88% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes sc-deliver {
+  0% {
+    transform: translate(124px, 86px) scale(0.8);
+    opacity: 0;
+  }
+  10% {
+    transform: translate(124px, 86px) scale(1);
+    opacity: 1;
+  }
+  48% {
+    transform: translate(260px, 86px) scale(1);
+    opacity: 1;
+  }
+  58%,
+  100% {
+    transform: translate(260px, 106px) scale(0.5);
+    opacity: 0;
+  }
+}
+@keyframes sc-n0 {
+  0% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes sc-n1 {
+  0% {
+    opacity: 0;
+  }
+  56%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes sc-bump {
+  0%,
+  52% {
+    transform: scale(1);
+  }
+  58% {
+    transform: scale(1.06);
+  }
+  66%,
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes sc-pop-check {
+  0%,
+  58% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  66% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  74%,
+  92% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Security: the open lock rattles; the closed one clicks shut, the shield
+   glows, and each user gets a check */
+.cs-scene.is-playing .sc-lock-open {
+  animation: sc-rattle 2.6s ease-in-out infinite;
+}
+.cs-scene.is-playing .sc-warn {
+  animation: sc-blink 1.3s ease-in-out infinite;
+}
+.cs-scene.is-playing .sc-lock-close .sc-shackle {
+  animation: sc-shut 4.2s ease-in-out infinite;
+}
+.cs-scene.is-playing .sc-shield {
+  animation: sc-shield 4.2s ease-out infinite;
+}
+.cs-scene.is-playing .sc-user {
+  animation: sc-user 4.2s ease-in-out infinite;
+}
+.cs-scene.is-playing .sc-u2 {
+  animation-delay: 0.2s;
+}
+.cs-scene.is-playing .sc-u3 {
+  animation-delay: 0.4s;
+}
+
+@keyframes sc-rattle {
+  0%,
+  70%,
+  100% {
+    transform: translate(244px, 86px) rotate(0deg);
+  }
+  76% {
+    transform: translate(244px, 86px) rotate(-7deg);
+  }
+  82% {
+    transform: translate(244px, 86px) rotate(6deg);
+  }
+  88% {
+    transform: translate(244px, 86px) rotate(-3deg);
+  }
+}
+@keyframes sc-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes sc-shut {
+  0%,
+  12% {
+    transform: translate(6px, -8px) rotate(18deg);
+  }
+  30%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes sc-shield {
+  0%,
+  28% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  42% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  52%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes sc-user {
+  0%,
+  45% {
+    transform: translate(var(--ux), 124px) scale(0.4);
+    opacity: 0;
+  }
+  55% {
+    transform: translate(var(--ux), 124px) scale(1.2);
+    opacity: 1;
+  }
+  62%,
+  94% {
+    transform: translate(var(--ux), 124px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--ux), 124px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Each user keeps its own spot while it pops in */
+.sc-u1 {
+  --ux: 48px;
+}
+.sc-u2 {
+  --ux: 70px;
+}
+.sc-u3 {
+  --ux: 92px;
+}
+
+.cs-scene .sc-user {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+/* Rescue: the broken page glitches; the fixed one rebuilds piece by piece */
+.cs-scene.is-playing .sc-glitch {
+  animation: sc-glitch 1.8s steps(2) infinite;
+}
+.cs-scene.is-playing .sc-err {
+  animation: sc-pulse 1.8s ease-in-out infinite;
+}
+.cs-scene.is-playing .sc-piece {
+  animation: sc-build 4.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+.cs-scene.is-playing .sc-p1 {
+  --fx: -60px;
+  --fy: -30px;
+}
+.cs-scene.is-playing .sc-p2 {
+  --fx: 70px;
+  --fy: -40px;
+  animation-delay: 0.15s;
+}
+.cs-scene.is-playing .sc-p3 {
+  --fx: -70px;
+  --fy: 30px;
+  animation-delay: 0.3s;
+}
+.cs-scene.is-playing .sc-p4 {
+  --fx: 80px;
+  --fy: 40px;
+  animation-delay: 0.45s;
+}
+.cs-scene.is-playing .sc-p5 {
+  --fx: -50px;
+  --fy: 50px;
+  animation-delay: 0.6s;
+}
+.cs-scene.is-playing .cs-panel-after .sc-check {
+  animation: sc-pop-check 4.2s ease-in-out infinite;
+}
+
+@keyframes sc-glitch {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-3px, 1px);
+  }
+  50% {
+    transform: translate(3px, -1px);
+  }
+  75% {
+    transform: translate(-1px, 2px);
+  }
+}
+@keyframes sc-pulse {
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes sc-build {
+  0%,
+  8% {
+    transform: translate(var(--fx), var(--fy)) rotate(-12deg) scale(0.7);
+    opacity: 0;
+  }
+  32%,
+  92% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+
+/* ---------- The story in three steps ---------- */
+.cs-plain {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cs-plain li {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface, #f2f4fa);
+  border: 1px solid var(--line);
+}
+
+.cs-plain b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.cs-plain p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.cs-plain-dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cs-plain-problem .cs-plain-dot {
+  background: color-mix(in srgb, #e5484d 15%, transparent);
+  color: #c2453a;
+}
+.cs-plain-did .cs-plain-dot {
+  background: color-mix(in srgb, #5b6cff 15%, transparent);
+  color: #4255d6;
+}
+.cs-plain-result .cs-plain-dot {
+  background: color-mix(in srgb, #2e9e6a 15%, transparent);
+  color: #23865a;
+}
+
+/* ---------- Why it matters ---------- */
+.cs-why {
+  max-width: none;
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border-left: 4px solid #f0a020;
+  background: color-mix(in srgb, #f0a020 10%, var(--paper));
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.cs-why b {
+  color: var(--ink);
+}
+
+/* ---------- Technical story for developers ---------- */
+.cs-dev {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.cs-dev > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 2px 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.cs-dev > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cs-dev > summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-3px);
+  transition: transform 0.25s ease;
+}
+
+.cs-dev[open] > summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.cs-dev-body {
+  padding-top: 14px;
+}
+
+.cs-dev-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 760px) {
+  .cs-scene,
+  .cs-plain {
+    grid-template-columns: 1fr;
+  }
+  .cs-panel figcaption {
+    font-size: 13.5px;
+  }
+}
+
+/* With "reduce motion" on: still pictures showing the outcome */
+@media (prefers-reduced-motion: reduce) {
+  .cs-scene .sc-x,
+  .cs-scene .cs-panel-after .sc-check {
+    opacity: 1;
+    transform: none;
+  }
+  .cs-dev > summary::after {
+    transition: none;
+  }
+}
