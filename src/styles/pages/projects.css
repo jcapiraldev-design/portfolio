@@ -77,7 +77,7 @@
   color: var(--bg);
 }
 .chip span {
-  opacity: 0.7;
+  opacity: 1;
   margin-left: 4px;
 }
 .result-count {
@@ -98,16 +98,6 @@
   padding: 0;
   text-decoration: underline;
   cursor: pointer;
-}
-.load-more {
-  margin: 40px 0 96px;
-}
-.load-more button {
-  font: inherit;
-  cursor: pointer;
-}
-.load-more[hidden] {
-  display: none;
 }
 @media (max-width: 860px) {
   .page-head {
@@ -141,36 +131,6 @@
   background: var(--paper);
 }
 /* "Show more projects" loading state */
-.load-more button {
-  position: relative;
-  transition:
-    transform 0.15s ease,
-    opacity 0.2s ease;
-}
-.load-more button:active {
-  transform: scale(0.97);
-}
-.load-more button.is-loading {
-  color: transparent;
-  pointer-events: none;
-}
-.load-more button.is-loading::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid var(--line);
-  border-top-color: var(--ink);
-  animation: spin 0.7s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .load-more button.is-loading::after {
-    animation-duration: 1.5s;
-  }
-}
 @media (max-width: 600px) {
   .page-head h1 {
     font-size: clamp(1.8rem, 8vw, 2.2rem);
@@ -366,35 +326,6 @@
 }
 
 /* Row 1 and 3 move right to left, row 2 moves left to right */
-.pm-row-0 .pm-track {
-  animation: pm-left 150s linear infinite;
-}
-
-.pm-row-1 .pm-track {
-  animation: pm-right 170s linear infinite;
-}
-
-.pm-row-2 .pm-track {
-  animation: pm-left 160s linear infinite;
-}
-
-@keyframes pm-left {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes pm-right {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
 
 /* Hovering or focusing a card pauses all three rows */
 .pm.is-focused .pm-track {
@@ -548,12 +479,6 @@
   .pm-spot:hover .pm-spot-cta {
     background: color-mix(in srgb, var(--ink) 86%, #5b6cff);
   }
-}
-
-.browse-title {
-  margin: 0 0 16px;
-  font-size: 22px;
-  color: var(--ink);
 }
 
 /* Phones: smaller cards and a shorter centered card */
@@ -1071,4 +996,26 @@ section.pm {
     -webkit-line-clamp: 3;
     line-clamp: 3;
   }
+}
+
+/* Before the showcase is built, its space is reserved (three rows), so the page
+   doesn't jump when the cards appear */
+.pm:not(.pm-built):not([hidden]) {
+  min-height: 734px;
+}
+
+@media (max-width: 600px) {
+  .pm:not(.pm-built):not([hidden]) {
+    min-height: 532px;
+  }
+}
+
+.result-count {
+  min-height: 1.5em;
+}
+
+/* The moving cards are already on their own GPU layer (via translate3d); a
+   permanent will-change on all 200 cards only cost memory */
+.pm:not(.pm-flat) .pm-card {
+  will-change: auto;
 }

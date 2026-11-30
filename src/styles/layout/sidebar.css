@@ -141,28 +141,6 @@
   }
 }
 /* Page links inside the phone header (the top nav is hidden on phones) */
-.page-links {
-  display: none;
-}
-@media (max-width: 860px) {
-  .page-links {
-    gap: 16px;
-    position: absolute;
-    top: calc(16px + env(safe-area-inset-top, 0px));
-    right: 20px;
-  }
-  .page-links a {
-    font-size: 14px;
-    text-decoration: none;
-    color: var(--muted);
-  }
-  .page-links a[aria-current="page"] {
-    color: var(--ink);
-    font-weight: 500;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-}
 /* Sidebar: soft indigo-to-mint tint with a faint diagonal texture */
 .side {
   background:
@@ -258,10 +236,6 @@
 @media (max-width: 340px) {
   .side .name {
     font-size: 16px;
-  }
-  .page-links {
-    gap: 10px;
-    right: 14px;
   }
 }
 /* =====================================================================
@@ -398,15 +372,6 @@
     margin-top: 3px;
     margin-bottom: 0;
   }
-  .page-links {
-    top: calc(15px + env(safe-area-inset-top, 0px));
-    right: 16px;
-    gap: 14px;
-    line-height: 1.3;
-  }
-  .page-links a {
-    font-size: 13px;
-  }
   .side .menu {
     margin-top: 10px;
   }
@@ -436,42 +401,6 @@
 }
 /* Smallest phones: Home / Projects become two small icon buttons, freeing room for the name and role */
 @media (max-width: 374px) {
-  .page-links {
-    top: calc(16px + env(safe-area-inset-top, 0px));
-    right: 14px;
-    gap: 8px;
-  }
-  .page-links a {
-    font-size: 0;
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    color: var(--muted);
-  }
-  .page-links a::before {
-    content: "";
-    width: 17px;
-    height: 17px;
-    background-color: currentColor;
-    -webkit-mask: var(--ico) center / contain no-repeat;
-    mask: var(--ico) center / contain no-repeat;
-  }
-  .page-links a[href="/"] {
-    --ico: url(/assets/images/icons/nav/home.svg);
-  }
-  .page-links a[href="/projects/"] {
-    --ico: url(/assets/images/icons/nav/all-projects.svg);
-  }
-  .page-links a[aria-current="page"] {
-    color: var(--ink);
-    border-color: var(--ink);
-    text-decoration: none;
-  }
   .side .name {
     padding-right: 86px;
   }
@@ -488,9 +417,6 @@
   display: none;
 }
 @media (max-width: 860px) {
-  .page-links {
-    display: none !important;
-  }
   .side .name {
     padding-right: 56px;
   }

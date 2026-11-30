@@ -1,44 +1,5 @@
 /* Profile photo and cartoon swap */
 
-.about-photo {
-  margin: 0;
-  justify-self: start;
-  width: 100%;
-  max-width: 300px;
-}
-
-.portrait {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  box-shadow: 0 24px 48px -28px rgba(30, 42, 90, 0.55);
-}
-
-.about-photo figcaption {
-  margin-top: 12px;
-  font-weight: 500;
-  color: var(--ink);
-  font-size: 16px;
-}
-
-.about-photo figcaption span {
-  display: block;
-  font-weight: 400;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-@media (min-width: 1100px) {
-  .about-photo {
-    max-width: none;
-    position: sticky;
-    top: 110px;
-  }
-}
-
 /* Photo / cartoon swap: a circular wipe reveals the cartoon, holds, then wipes back */
 
 .photo-flip img {
@@ -93,12 +54,6 @@
   .photo-flip:hover .toon,
   .photo-flip:hover {
     animation-play-state: paused;
-  }
-}
-
-@media (max-width: 860px) {
-  .about-photo {
-    display: none;
   }
 }
 

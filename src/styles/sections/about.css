@@ -67,7 +67,8 @@
 /* Word reveal */
 
 .about-text.is-revealing .rw {
-  opacity: 0.22;
+  /* Dim, but still readable (meets the 4.5:1 contrast guideline) */
+  opacity: 0.78;
   transition:
     opacity 0.35s ease,
     color 0.35s ease;
@@ -381,7 +382,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.career h4 {
+.career h4,
+.career h3 {
   margin: 0 0 2px;
   font-size: 17px;
   color: var(--ink);
@@ -440,7 +442,8 @@
   .career-card {
     padding: 18px;
   }
-  .career h4 {
+  .career h4,
+  .career h3 {
     font-size: 16px;
   }
 }

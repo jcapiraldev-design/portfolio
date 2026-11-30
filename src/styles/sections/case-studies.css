@@ -168,42 +168,6 @@
 
 /* Case studies page */
 
-.cs-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 24px;
-}
-
-.cs-jump a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 15px;
-  text-decoration: none;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  transition:
-    border-color 0.2s,
-    transform 0.2s;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cs-jump a:hover {
-    border-color: var(--ink);
-    transform: translateY(-2px);
-  }
-}
-
-.cs-jump span {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--muted);
-}
-
 .cs-list {
   padding-top: 24px;
   border-bottom: 0;
@@ -225,7 +189,8 @@
   color: var(--muted);
 }
 
-.cs-card h3 {
+.cs-card h3,
+.cs-card h2 {
   font-size: 23px;
 }
 
@@ -261,20 +226,12 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 15%, transparent);
 }
 
-.cs-cta {
-  padding: 48px 0 72px;
-  border-bottom: 0;
-}
-
-.cs-cta h2 {
-  margin-bottom: 12px;
-}
-
 @media (max-width: 600px) {
   .cs-card {
     padding: 20px !important;
   }
-  .cs-card h3 {
+  .cs-card h3,
+  .cs-card h2 {
     font-size: 19px;
   }
   .cs-metrics {
@@ -286,21 +243,15 @@
   .cs-metrics b {
     font-size: 20px;
   }
-  .cs-jump a {
-    font-size: 13px;
-    padding: 7px 12px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cs-teaser,
-  .cs-jump a {
+  .cs-teaser {
     transition: none;
     transform: none;
   }
   @media (hover: hover) and (pointer: fine) {
-    .cs-teaser:hover,
-    .cs-jump a:hover {
+    .cs-teaser:hover {
       transition: none;
       transform: none;
     }
@@ -653,130 +604,10 @@ body[data-page="case-studies"] .page-head > :nth-child(3) {
 }
 
 /* Case study tabs: one case study at a time, with a sliding highlight */
-.cs-tabs {
-  position: relative;
-  display: inline-flex;
-  flex-wrap: nowrap;
-  gap: 4px;
-  margin: 0 0 24px;
-  padding: 5px;
-  max-width: 100%;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.cs-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.cs-tabs a {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  white-space: nowrap;
-  background: transparent;
-  border-color: transparent;
-  transition: color 0.3s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cs-tabs a:hover {
-    transform: none;
-    border-color: transparent;
-    color: var(--ink);
-  }
-}
-
-.cs-tabs a[aria-selected="true"] {
-  color: var(--bg);
-}
-
-.cs-tabs a[aria-selected="true"] span {
-  color: inherit;
-  opacity: 0.75;
-}
-
-.cs-tabs a:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
 
 /* The navy pill that slides behind the selected tab */
-.cs-tab-ind {
-  position: absolute;
-  top: 5px;
-  bottom: 5px;
-  left: 0;
-  width: var(--w, 0);
-  border-radius: 999px;
-  background: var(--ink);
-  transform: translateX(var(--x, 0));
-  transition:
-    transform 0.45s cubic-bezier(0.65, 0, 0.35, 1),
-    width 0.45s cubic-bezier(0.65, 0, 0.35, 1);
-  box-shadow: 0 6px 16px -8px rgba(30, 42, 90, 0.6);
-}
-
-.cs-tabs:not(.is-ready) .cs-tab-ind {
-  display: none;
-}
 
 /* Panels: the new case study slides in from the side you're moving toward */
-.cs-list.has-tabs .cs-card[hidden] {
-  display: none;
-}
-
-.cs-card.is-entering {
-  animation: cs-panel-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-.cs-card.is-entering.from-left {
-  animation-name: cs-panel-in-left;
-}
-
-@keyframes cs-panel-in {
-  from {
-    opacity: 0;
-    transform: translateX(28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes cs-panel-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (max-width: 600px) {
-  .cs-tabs {
-    display: flex;
-  }
-  .cs-tabs a {
-    font-size: 13px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cs-tab-ind,
-  .cs-tabs a {
-    transition: none;
-  }
-  .cs-card.is-entering {
-    animation: none;
-  }
-}
 
 @media (max-width: 1100px) {
   .cs-steps {
@@ -971,4 +802,10 @@ body[data-page="case-studies"] .page-head > :nth-child(3) {
   .cs-overview a::after {
     transition: none;
   }
+}
+
+/* Case study titles are now h2 (correct heading order) but keep the same look */
+.cs-card h2 {
+  margin: 0 0 8px;
+  letter-spacing: normal;
 }

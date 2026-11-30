@@ -27,6 +27,7 @@ function countUp(el, duration = 1100) {
 // Elements that arrive one after another when a card appears
 const STAGGER = [
   ".cs-kicker",
+  "h2",
   "h3",
   ".cs-lead",
   ".cs-before",

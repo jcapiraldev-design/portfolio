@@ -28,7 +28,8 @@
   gap: 36px;
 }
 
-.skill-groups h3 {
+.skill-groups h3,
+.skill-groups h2 {
   font-size: 18px;
   margin: 0 0 14px;
 }
@@ -76,12 +77,14 @@
 }
 
 .skill-groups.will-reveal h3,
+.skill-groups.will-reveal h2,
 .skill-groups.will-reveal .skills li {
   opacity: 0;
   transform: translateY(14px);
 }
 
-.skill-groups.will-reveal.is-visible h3 {
+.skill-groups.will-reveal.is-visible h3,
+.skill-groups.will-reveal.is-visible h2 {
   opacity: 1;
   transform: none;
   transition:
@@ -114,7 +117,8 @@
 }
 
 @media (max-width: 600px) {
-  .skill-groups h3 {
+  .skill-groups h3,
+  .skill-groups h2 {
     font-size: 16px;
   }
   .skills li {
@@ -377,4 +381,20 @@
 /* Skills page */
 .skills-page {
   padding-top: 8px;
+}
+
+/* Row labels on the Skills page are h3 headings (correct order) with their own look */
+.skill-groups .skill-row-label {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+}
+
+@media (max-width: 860px) {
+  .skill-groups .skill-row-label {
+    margin: 0;
+  }
 }

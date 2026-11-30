@@ -79,7 +79,9 @@ export function initProjectsMarquee() {
       i +
       '"' +
       (copy ? ' tabindex="-1" aria-hidden="true"' : "") +
-      '><span class="pm-shot"><img src="' +
+      // The image loads when the card first comes near the screen (see frame below),
+      // so the page doesn't download every screenshot up front
+      '><span class="pm-shot"><img data-src="' +
       esc(wallImage(p.image)) +
       '" alt="" width="360" height="225" decoding="async"></span><span class="pm-cap"><b>' +
       esc(p.name) +
@@ -134,11 +136,16 @@ export function initProjectsMarquee() {
           );
         })
         .join("");
+      Array.prototype.forEach.call(rowsEl.querySelectorAll("img[data-src]"), function (img) {
+        img.loading = "lazy";
+        img.src = img.getAttribute("data-src");
+      });
+      section.classList.add("pm-built");
       stop();
       return;
     }
 
-    section.classList.add("pm-rows-" + count);
+    section.classList.add("pm-rows-" + count, "pm-built");
     var shapes =
       count === 3 ? ["inside", "straight", "inside"] : count === 2 ? ["inside", "inside"] : ["straight"];
     var groups2 = split(list, count);
@@ -245,15 +252,21 @@ export function initProjectsMarquee() {
         var d = (center - half) / half; // -1 at the left edge, 1 at the right edge
         var el = cards[i];
         if (d < -1.45 || d > 1.45) {
+          // Far off screen: taken out of rendering entirely (much less work per frame)
           if (!el.__hidden) {
-            el.style.visibility = "hidden";
+            el.style.display = "none";
             el.__hidden = true;
           }
           continue;
         }
         if (el.__hidden) {
-          el.style.visibility = "";
+          el.style.display = "";
           el.__hidden = false;
+        }
+        if (!el.__loaded) {
+          var img = el.querySelector("img[data-src]");
+          if (img) img.src = img.getAttribute("data-src");
+          el.__loaded = true;
         }
         var tx = x0;
         if (row.shape === "inside") {
@@ -274,7 +287,11 @@ export function initProjectsMarquee() {
             ")" +
             leanCss +
             press0;
-          el.style.zIndex = Math.round(ad * 20);
+          var z = Math.round(ad * 20);
+          if (el.__z !== z) {
+            el.style.zIndex = z;
+            el.__z = z;
+          }
         } else {
           el.style.transform = "translate3d(" + tx.toFixed(2) + "px, 0, 0)" + leanCss + press0;
         }

@@ -303,66 +303,8 @@ body[data-page="home"] .footer-cta {
 }
 
 /* ---------- Lighthouse scores ---------- */
-.footer-quality {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px 32px;
-  flex-wrap: wrap;
-  padding: 20px 22px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--f-line);
-}
-
-.quality-title {
-  margin: 0 0 2px;
-  font-weight: 600;
-  color: var(--f-strong);
-}
-
-.quality-note {
-  margin: 0;
-  font-size: 13px;
-  color: var(--f-muted);
-}
-
-.quality-note a {
-  color: var(--f-text);
-}
-
-.quality-scores {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-}
-
-.quality-scores li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13.5px;
-  color: var(--f-text);
-}
 
 /* Circular gauge: the ring fills to the score, in Lighthouse green */
-.gauge {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  font-size: 14px;
-  font-weight: 700;
-  color: #4ee59a;
-  background:
-    radial-gradient(closest-side, var(--f-bg) 78%, transparent 80%),
-    conic-gradient(#0cce6b calc(var(--v) * 1%), rgba(12, 206, 107, 0.2) 0);
-}
 
 /* ---------- Bottom row and wordmark ---------- */
 .footer-bottom {
@@ -377,22 +319,6 @@ body[data-page="home"] .footer-cta {
 
 .footer-bottom p {
   margin: 0;
-}
-
-.footer-wordmark {
-  margin: 0 -8px -0.22em;
-  font-size: clamp(56px, 11vw, 168px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-  text-align: center;
-  color: transparent;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02));
-  -webkit-background-clip: text;
-  background-clip: text;
-  pointer-events: none;
-  user-select: none;
 }
 
 /* ---------- Smaller screens ---------- */
@@ -423,11 +349,6 @@ body[data-page="home"] .footer-cta {
   }
   .footer-cta-actions .btn {
     justify-content: center;
-  }
-  .quality-scores {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
   }
 }
 
@@ -460,9 +381,6 @@ body[data-page="home"] .footer-cta {
   .footer-main {
     grid-template-columns: 1fr;
     gap: 24px;
-  }
-  .quality-scores {
-    grid-template-columns: 1fr;
   }
   .footer-links a {
     overflow-wrap: anywhere;
@@ -517,20 +435,6 @@ body[data-page="home"] .footer-cta {
 }
 
 /* The wordmark always shows the full name, sized to the footer's width */
-.footer-wordmark {
-  margin: 8px 0 0;
-  padding-bottom: 0.08em;
-  font-size: 13.4cqi;
-  line-height: 1;
-  text-align: center;
-  overflow: visible;
-}
-
-@supports not (font-size: 1cqi) {
-  .footer-wordmark {
-    font-size: 9vw;
-  }
-}
 
 /* Projects page: the same breathing room above the footer once every project is shown */
 main:has(#load-more[hidden]) + .site-footer {

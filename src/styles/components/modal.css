@@ -314,16 +314,6 @@
 
 /* Smaller modal (code changes) */
 
-.modal.modal-sm {
-  width: min(720px, calc(100vw - 40px));
-}
-
-.modal-note {
-  margin: 18px 0 16px;
-  font-size: 15px;
-  color: var(--muted);
-}
-
 .modal-body .diff {
   max-width: none;
   margin-bottom: 8px;
@@ -332,8 +322,7 @@
 /* Modal on phones: floating card with side margins instead of a bottom sheet */
 
 @media (max-width: 600px) {
-  .modal,
-  .modal.modal-sm {
+  .modal {
     width: calc(100vw - 32px);
     max-width: calc(100vw - 32px);
     max-height: calc(100dvh - 48px);
@@ -364,10 +353,6 @@
   }
   .modal-body h4 {
     font-size: 16px;
-  }
-  .modal-note {
-    font-size: 14px;
-    margin: 14px 0 12px;
   }
   .modal-body .diff {
     font-size: 12px;
