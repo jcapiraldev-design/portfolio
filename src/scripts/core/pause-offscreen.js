@@ -5,7 +5,7 @@
  */
 export function initPauseOffscreen() {
   if (!("IntersectionObserver" in window)) return;
-  var items = document.querySelectorAll(".stack-strip, .intro-visual");
+  var items = document.querySelectorAll(".stack-strip, .intro-visual, .pm");
   if (!items.length) return;
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {

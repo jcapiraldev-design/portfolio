@@ -1,25 +1,24 @@
 /*
- * All projects page: search, type filters, sorting, and "Show more".
+ * Projects page: search, type filters, and sorting at the top decide which projects
+ * appear in the moving showcase (see projects-marquee.js).
  */
+import { initProjectsMarquee } from "./projects-marquee.js";
 import { projects } from "../data/projects.js";
-import { renderProjects } from "../components/project-cards.js";
 
 function initProjectsPage() {
-  var PAGE = 24;
-  var grid = document.getElementById("all-grid");
+  // The moving showcase shows every project that matches the filters
+  var showcase = initProjectsMarquee();
   var chipsEl = document.getElementById("chips");
   var q = document.getElementById("q");
   var sortEl = document.getElementById("sort");
   var countEl = document.getElementById("result-count");
   var emptyEl = document.getElementById("empty");
-  var moreWrap = document.getElementById("load-more");
 
   var params = new URLSearchParams(location.search);
   var state = {
     type: params.get("type") || "All",
     q: params.get("q") || "",
     sort: params.get("sort") || "new",
-    shown: PAGE,
   };
   q.value = state.q;
   sortEl.value = state.sort;
@@ -61,8 +60,7 @@ function initProjectsPage() {
       .join("");
     typeSelect.addEventListener("change", function () {
       state.type = typeSelect.value;
-      state.shown = PAGE;
-      render("all");
+      render();
     });
   }
 
@@ -98,42 +96,15 @@ function initProjectsPage() {
     } catch (e) {}
   }
 
-  var prevShown = 0;
-
-  // mode: "all" redraws the grid (first load, filter, search, sort)
-  //       "more" only appends the next batch of cards
-  function render(mode) {
+  function render() {
     if (typeSelect) typeSelect.value = state.type;
     Array.prototype.forEach.call(chipsEl.querySelectorAll(".chip"), function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-type") === state.type ? "true" : "false");
     });
     var list = sorted(projects.filter(matches));
-    var start = 0;
-    if (mode === "more") {
-      // Build only the new cards and add them under the existing ones
-      start = prevShown;
-      var tmp = document.createElement("ul");
-      renderProjects(tmp, list.slice(prevShown, state.shown), true);
-      while (tmp.firstChild) grid.appendChild(tmp.firstChild);
-    } else {
-      renderProjects(grid, list.slice(0, state.shown), true);
-    }
-    // Fade the new cards in one after another
-    Array.prototype.forEach.call(grid.children, function (card, i) {
-      if (i < start) return;
-      card.classList.add(mode === "more" ? "reveal-more" : "reveal");
-      card.style.setProperty("--i", Math.min(i - start, 12));
-    });
-    prevShown = Math.min(state.shown, list.length);
-    countEl.textContent = list.length
-      ? "Showing " +
-        Math.min(state.shown, list.length) +
-        " of " +
-        list.length +
-        (list.length === 1 ? " project" : " projects")
-      : "";
+    countEl.textContent = list.length ? list.length + (list.length === 1 ? " project" : " projects") : "";
+    showcase.update(list);
     emptyEl.hidden = list.length !== 0;
-    moreWrap.hidden = state.shown >= list.length;
     saveToUrl();
   }
 
@@ -141,41 +112,25 @@ function initProjectsPage() {
     var b = e.target.closest(".chip");
     if (!b) return;
     state.type = b.getAttribute("data-type");
-    state.shown = PAGE;
-    render("all");
+    render();
   });
   q.addEventListener("input", function () {
     state.q = q.value.trim();
-    state.shown = PAGE;
-    render("all");
+    render();
   });
   sortEl.addEventListener("change", function () {
     state.sort = sortEl.value;
-    render("all");
-  });
-  var moreBtn = document.getElementById("more-btn");
-  moreBtn.addEventListener("click", function () {
-    if (moreBtn.classList.contains("is-loading")) return;
-    moreBtn.classList.add("is-loading");
-    moreBtn.setAttribute("aria-busy", "true");
-    // Short pause so the loading state is visible, then reveal the next batch
-    setTimeout(function () {
-      state.shown += PAGE;
-      render("more");
-      moreBtn.classList.remove("is-loading");
-      moreBtn.removeAttribute("aria-busy");
-    }, 450);
+    render();
   });
   document.getElementById("clear").addEventListener("click", function () {
     state.type = "All";
     state.q = "";
     q.value = "";
-    state.shown = PAGE;
-    render("all");
+    render();
     q.focus();
   });
 
-  render("all");
+  render();
 }
 
 initProjectsPage();
