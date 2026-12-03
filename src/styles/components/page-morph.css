@@ -1,0 +1,127 @@
+/* =====================================================================
+   Page morphs: homepage sections that turn into the page they link to
+   (see scripts/components/page-morph.js and scripts/home/page-morphs.js).
+   The dark backdrop itself (.w2p-dark) is shared with the wall-to-projects
+   animation (sections/intro.css).
+   ===================================================================== */
+
+/* The moving pieces, above the dark backdrop */
+.morph-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 13;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.morph-layer .morph-logo {
+  display: block;
+}
+
+/* The next page's background, held still until the page opens */
+.morph-layer .code-track,
+.morph-layer .bg-logo img {
+  animation-play-state: paused;
+}
+
+html.morph .w2p-dark {
+  opacity: 1;
+}
+
+/* Things that would float above the dark */
+html.morph .side-badge,
+html.morph .to-top,
+html.morph .read-progress {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s ease !important;
+}
+
+/* About: each job lifts out of the career card as its own little card */
+.morph-strip .career-roles li.morph-flying {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 10px #fff,
+    0 10px 40px 6px rgb(91 108 255 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  .morph-strip .career-roles li.morph-flying {
+    background: #1c2342;
+    box-shadow:
+      0 0 0 10px #1c2342,
+      0 10px 40px 6px rgb(91 108 255 / 0.45);
+  }
+}
+
+/* On the next page, the backdrop sits behind the background and the content */
+.w2p-dark.is-under {
+  z-index: -2;
+}
+
+/* ---------- The page backgrounds, lit up on the dark backdrop ---------- */
+.page-bg.is-lit .map-svg {
+  opacity: 1;
+}
+
+.page-bg.is-lit .map-svg image {
+  opacity: 0.2;
+  filter: brightness(0) invert(1);
+}
+
+.page-bg.is-lit .map-label {
+  fill: #dfe4ff;
+  opacity: 1;
+}
+
+.page-bg.is-lit .map-arc {
+  stroke: #8f9bff;
+}
+
+.page-bg.is-lit .bg-logo {
+  opacity: 0.95;
+}
+
+.page-bg.is-lit .bg-logo img {
+  /* a soft light behind each logo, so dark logos (PHP, MySQL) read on the dark */
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.5)) drop-shadow(0 0 10px rgb(170 185 255 / 0.35));
+}
+
+.morph-layer .morph-logo {
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.5)) drop-shadow(0 0 10px rgb(170 185 255 / 0.35));
+}
+
+.page-bg.is-lit .cl {
+  color: #b9c1e6;
+  opacity: 0.75;
+}
+
+.page-bg.is-lit .cl-add {
+  color: #5fd0a8;
+}
+
+.page-bg.is-lit .cl-del {
+  color: #ff8a7d;
+}
+
+/* On the next page, the background settles back from lit to its normal look */
+html.morph-arrive .map-svg,
+html.morph-arrive .map-svg image,
+html.morph-arrive .map-label,
+html.morph-arrive .map-arc,
+html.morph-arrive .cl,
+html.morph-arrive .bg-logo img {
+  transition:
+    opacity 0.8s ease,
+    filter 0.8s ease,
+    fill 0.8s ease,
+    stroke 0.8s ease,
+    color 0.8s ease;
+}
+
+html.morph-arrive .bg-logo {
+  transition:
+    opacity 0.8s ease,
+    filter 0.8s ease;
+}

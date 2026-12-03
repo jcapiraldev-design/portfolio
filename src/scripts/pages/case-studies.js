@@ -6,7 +6,23 @@
  *   - "Read the full story" (inside the developer section) opens the detailed write-up
  */
 
+import { arriveFromHome } from "../components/page-morph.js";
+
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Arriving from the homepage case study cards (see home/page-morphs.js): the story
+// (or the overview) is already on screen, so it skips its own entrance
+let arrivedWith = null;
+arriveFromHome("cases", () => {
+  const id = window.location.hash.slice(1);
+  const story = id && document.getElementById(id);
+  if (story) {
+    story.scrollIntoView({ block: "start", behavior: "instant" });
+    arrivedWith = story;
+    return story;
+  }
+  return document.querySelector(".cs-overview");
+});
 
 // Counts every number inside a metric up from 0, keeping the rest of the text
 // (so "73 / 73", "0 → 2", "~190", and "100%" all work)
@@ -40,6 +56,7 @@ const STAGGER = [
 function prepareCards() {
   if (reduceMotion) return;
   document.querySelectorAll(".cs-card").forEach((card) => {
+    if (card === arrivedWith) return;
     card.querySelectorAll(STAGGER.join(",")).forEach((el, i) => {
       el.classList.add("cs-anim");
       el.style.setProperty("--d", i);

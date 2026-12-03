@@ -8,70 +8,70 @@
 -->
 
 <body data-page="projects">
-  <div class="layout">
-    <aside class="side">{{> sidebar}}</aside>
+<div class="layout">
 
-    <main>
-      <nav class="topnav" aria-label="Pages">{{> header}}</nav>
-      <header class="page-head">
-        <h1>Projects</h1>
-        <p id="total-line">Every live website I’ve built or worked on.</p>
-      </header>
+  <aside class="side">
+{{> sidebar}}
+  </aside>
 
-      <div class="tools-bar">
-        <div class="search">
-          <label class="sr-only" for="q">Search projects</label>
-          <input id="q" type="search" placeholder="Search" autocomplete="off" />
-        </div>
-        <!-- Phones and tablets: the type filter as a dropdown (the buttons below are for larger screens) -->
-        <div class="type-filter">
-          <label class="sr-only" for="type-select">Filter by type</label>
-          <select id="type-select"></select>
-        </div>
-        <div class="sort">
-          <label class="sr-only" for="sort">Sort projects</label>
-          <select id="sort">
-            <option value="new">Newest</option>
-            <option value="name">Name A–Z</option>
-          </select>
-        </div>
+  <main>
+    <nav class="topnav" aria-label="Pages">
+{{> header}}
+    </nav>
+    <header class="page-head">
+      <h1>Projects</h1>
+      <p id="total-line">Every live website I’ve built or worked on.</p>
+    </header>
+
+    <div class="tools-bar">
+      <div class="search">
+        <label class="sr-only" for="q">Search projects</label>
+        <input id="q" type="search" placeholder="Search" autocomplete="off">
       </div>
-
-      <ul class="chips" id="chips" aria-label="Filter by type"></ul>
-
-      <p class="result-count" id="result-count" aria-live="polite"></p>
-      <div class="empty-state" id="empty" hidden>
-        <p>No projects match your search. <button type="button" id="clear">Show all projects</button></p>
+      <!-- Phones and tablets: the type filter as a dropdown (the buttons below are for larger screens) -->
+      <div class="type-filter">
+        <label class="sr-only" for="type-select">Filter by type</label>
+        <select id="type-select"></select>
       </div>
+      <div class="sort">
+        <label class="sr-only" for="sort">Sort projects</label>
+        <select id="sort">
+          <option value="new">Newest</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </div>
+    </div>
 
-      <!-- Showcase: the projects matching the search and filter above, in moving rows.
+    <ul class="chips" id="chips" aria-label="Filter by type"></ul>
+
+    <p class="result-count" id="result-count" aria-live="polite"></p>
+    <div class="empty-state" id="empty" hidden>
+      <p>No projects match your search. <button type="button" id="clear">Show all projects</button></p>
+    </div>
+
+    <!-- Showcase: the projects matching the search and filter above, in moving rows.
          Click a card to bring it to the center; click again to visit the site.
          Built by pages/projects-marquee.js -->
-      <section class="pm" id="pm" aria-label="Projects showcase">
-        <div class="pm-rows" id="pm-rows"></div>
-        <p class="pm-hint" aria-hidden="true">
-          <span class="pm-hint-arrow">←</span
-          ><span class="pm-hint-text"
-            ><span class="pm-hint-mouse">Drag</span><span class="pm-hint-touch">Swipe</span> to explore</span
-          ><span class="pm-hint-arrow">→</span>
-        </p>
-        <div class="pm-spot" id="pm-spot" aria-hidden="true">
-          <button type="button" class="pm-spot-close" id="pm-spot-close" aria-label="Close" tabindex="-1">
-            ×
-          </button>
-          <a class="pm-spot-link" id="pm-spot-link" href="#" target="_blank" rel="noopener" tabindex="-1">
-            <span class="pm-spot-shot"><img alt="" id="pm-spot-img" width="640" height="400" /></span>
-            <span class="pm-spot-body">
-              <span class="pm-spot-meta" id="pm-spot-meta"></span>
-              <span class="pm-spot-name" id="pm-spot-name"></span>
-              <span class="pm-spot-role" id="pm-spot-role"></span>
-              <span class="pm-spot-cta">Visit site <span aria-hidden="true">↗</span></span>
-            </span>
-          </a>
-        </div>
-      </section>
-    </main>
+    <section class="pm" id="pm" aria-label="Projects showcase">
+      <div class="pm-rows" id="pm-rows"></div>
+      <p class="pm-hint" aria-hidden="true"><span class="pm-hint-arrow">←</span><span class="pm-hint-text"><span class="pm-hint-mouse">Drag</span><span class="pm-hint-touch">Swipe</span> to explore</span><span class="pm-hint-arrow">→</span></p>
+      <div class="pm-spot" id="pm-spot" aria-hidden="true">
+        <button type="button" class="pm-spot-close" id="pm-spot-close" aria-label="Close" tabindex="-1">×</button>
+        <a class="pm-spot-link" id="pm-spot-link" href="#" target="_blank" rel="noopener" tabindex="-1">
+          <span class="pm-spot-shot"><img alt="" id="pm-spot-img" width="640" height="400"></span>
+          <span class="pm-spot-body">
+            <span class="pm-spot-meta" id="pm-spot-meta"></span>
+            <span class="pm-spot-name" id="pm-spot-name"></span>
+            <span class="pm-spot-role" id="pm-spot-role"></span>
+            <span class="pm-spot-cta">Visit site <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+      </div>
+    </section>
 
-    {{> footer}}
-  </div>
+  </main>
+
+  {{> footer}}
+</div>
+
 </body>

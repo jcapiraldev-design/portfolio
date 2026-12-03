@@ -48,7 +48,8 @@ export function initWallToProjects() {
 
   Array.prototype.forEach.call(links, function (link) {
     link.addEventListener("click", function (e) {
-      if (busy) {
+      // Already animating (this or another homepage animation)
+      if (busy || document.documentElement.classList.contains("morph")) {
         e.preventDefault();
         return;
       }
