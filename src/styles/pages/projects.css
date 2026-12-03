@@ -1019,3 +1019,72 @@ section.pm {
 .pm:not(.pm-flat) .pm-card {
   will-change: auto;
 }
+
+/* =====================================================================
+   Arriving from the homepage wall (see pages/projects.js, arriveFromWall):
+   the showcase rows are already in place, and everything around them fades in
+   ===================================================================== */
+html.from-wall .page-head,
+html.from-wall .tools-bar,
+html.from-wall .chips,
+html.from-wall .result-count,
+html.from-wall .pm-hint {
+  animation: w2p-rise 0.5s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+html.from-wall .tools-bar {
+  animation-delay: 0.26s;
+}
+
+html.from-wall .chips,
+html.from-wall .result-count {
+  animation-delay: 0.32s;
+}
+
+html.from-wall .pm-hint {
+  animation-delay: 0.7s;
+}
+
+/* The dark backdrop from the homepage fades away; the rows stay above it */
+.w2p-dark.is-leaving {
+  opacity: 1;
+  animation: w2p-dark-out 0.6s 0.1s ease both;
+}
+
+html.from-wall .pm {
+  z-index: 12;
+}
+
+/* Captions start light (as they were on the dark backdrop) and ink back in */
+html.from-wall .pm-cap b {
+  animation: w2p-ink-title 0.7s 0.1s ease both;
+}
+
+html.from-wall .pm-cap span {
+  animation: w2p-ink-type 0.7s 0.1s ease both;
+}
+
+@keyframes w2p-dark-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes w2p-ink-title {
+  from {
+    color: #fff;
+  }
+}
+
+@keyframes w2p-ink-type {
+  from {
+    color: rgb(255 255 255 / 0.62);
+  }
+}
+
+@keyframes w2p-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

@@ -21,6 +21,17 @@
  * Returns { update(list) }, which pages/projects.js calls whenever the results change.
  */
 
+import {
+  SPEEDS,
+  cardWidth,
+  cardGap as gap,
+  split,
+  rowCount,
+  rowShapes,
+  placeCard,
+  showcaseSpan,
+} from "../components/showcase-geometry.js";
+
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -32,8 +43,6 @@ function wallImage(src) {
 function thumbImage(src) {
   return src.replace(/\/projects\/([^/]+)$/, "/projects/thumbs/$1");
 }
-
-var SPEEDS = [26, 22, 24];
 
 export function initProjectsMarquee() {
   var section = document.getElementById("pm");
@@ -60,14 +69,10 @@ export function initProjectsMarquee() {
     section.style.marginLeft = "";
     section.style.width = "";
     var box = section.getBoundingClientRect();
-    var side = document.querySelector(".side");
-    var sideRect = side ? side.getBoundingClientRect() : null;
-    var sideFixed = side && getComputedStyle(side).position === "fixed";
-    var left = sideRect && !sideFixed && sideRect.width < window.innerWidth ? sideRect.right : 0;
-    var right = document.documentElement.clientWidth;
-    section.style.marginLeft = left - box.left + "px";
-    section.style.width = right - left + "px";
-    metrics.width = right - left;
+    var span = showcaseSpan();
+    section.style.marginLeft = span.left - box.left + "px";
+    section.style.width = span.width + "px";
+    metrics.width = span.width;
   }
 
   function cardHtml(p, copy) {
@@ -91,21 +96,12 @@ export function initProjectsMarquee() {
     );
   }
 
-  function gap() {
-    return window.matchMedia("(max-width: 600px)").matches ? 24 : 40;
-  }
-
-  function cardWidth() {
-    return window.matchMedia("(max-width: 600px)").matches ? 150 : 220;
-  }
-
   /* ---------- Build the layout for the current list ---------- */
   function build() {
     hideSpot(true);
     fullWidth();
     metrics.cardW = cardWidth();
     metrics.gap = gap();
-    var step = metrics.cardW + metrics.gap;
     var n = list.length;
     section.hidden = n === 0;
     section.classList.remove("pm-static", "pm-flat", "pm-rows-1", "pm-rows-2", "pm-rows-3");
@@ -115,9 +111,8 @@ export function initProjectsMarquee() {
       return;
     }
 
-    // Cards needed so a row fills the screen and loops without a gap
-    var perRow = Math.ceil(metrics.width / step) + 1;
-    var count = n >= perRow * 3 ? 3 : n >= perRow * 2 ? 2 : n >= perRow ? 1 : 0;
+    // Enough cards for each row to fill the screen and loop without a gap
+    var count = rowCount(n, metrics.width);
 
     if (count === 0 || reduceMotion) {
       // Too few to fill a row (or "reduce motion"): still cards, centered or scrollable
@@ -146,8 +141,7 @@ export function initProjectsMarquee() {
     }
 
     section.classList.add("pm-rows-" + count, "pm-built");
-    var shapes =
-      count === 3 ? ["inside", "straight", "inside"] : count === 2 ? ["inside", "inside"] : ["straight"];
+    var shapes = rowShapes(count);
     var groups2 = split(list, count);
     rowsEl.innerHTML = groups2
       .map(function (g, r) {
@@ -182,15 +176,6 @@ export function initProjectsMarquee() {
     start();
   }
 
-  function split(items, count) {
-    var out = [];
-    for (var r = 0; r < count; r++) out.push([]);
-    items.forEach(function (p, i) {
-      out[i % count].push(p);
-    });
-    return out;
-  }
-
   /* ---------- Animation: every card placed and shaped each frame ---------- */
   function start() {
     if (running || !visible) return;
@@ -209,7 +194,6 @@ export function initProjectsMarquee() {
     var focused = section.classList.contains("is-focused");
     var hovering = section.classList.contains("is-hovering");
     var width = metrics.width;
-    var half = width / 2;
     var cardW = metrics.cardW;
     var step = cardW + (metrics.gap || 40);
 
@@ -245,13 +229,9 @@ export function initProjectsMarquee() {
       var press0 = row.dragging ? " scale(0.97)" : "";
 
       for (var i = 0; i < count; i++) {
-        var p = (i * step + row.offset) % total;
-        if (p < 0) p += total;
-        var x0 = p - total / 2 + half - cardW / 2;
-        var center = x0 + cardW / 2;
-        var d = (center - half) / half; // -1 at the left edge, 1 at the right edge
+        var at = placeCard(row.shape, i, count, row.offset, width, cardW, step);
         var el = cards[i];
-        if (d < -1.45 || d > 1.45) {
+        if (!at) {
           // Far off screen: taken out of rendering entirely (much less work per frame)
           if (!el.__hidden) {
             el.style.display = "none";
@@ -268,29 +248,22 @@ export function initProjectsMarquee() {
           if (img) img.src = img.getAttribute("data-src");
           el.__loaded = true;
         }
-        var tx = x0;
+        var tx = at.tx;
         if (row.shape === "inside") {
-          // Inside of a cylinder: cards grow, turn inward, and spread out toward both
-          // ends (gentler on narrow screens, so cards don't crowd)
-          var k = Math.max(0.4, Math.min(1, width / 1100));
-          var ad = Math.min(Math.abs(d), 1.2);
-          var scale = 1 + 0.5 * k * ad * ad;
-          var turn = -d * 30 * (0.5 + 0.5 * k);
-          tx = x0 + (center - half) * 0.28 * k * ad * ad;
+          // Inside of a cylinder (see components/showcase-geometry.js)
           el.style.transform =
             "translate3d(" +
             tx.toFixed(2) +
             "px, 0, 0) rotateY(" +
-            turn.toFixed(2) +
+            at.turn.toFixed(2) +
             "deg) scale(" +
-            scale.toFixed(4) +
+            at.scale.toFixed(4) +
             ")" +
             leanCss +
             press0;
-          var z = Math.round(ad * 20);
-          if (el.__z !== z) {
-            el.style.zIndex = z;
-            el.__z = z;
+          if (el.__z !== at.z) {
+            el.style.zIndex = at.z;
+            el.__z = at.z;
           }
         } else {
           el.style.transform = "translate3d(" + tx.toFixed(2) + "px, 0, 0)" + leanCss + press0;

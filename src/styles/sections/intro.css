@@ -324,13 +324,16 @@
   overflow: hidden;
   perspective: 1400px;
   pointer-events: none;
+  /* --wall-m: how much of the soft edges show (0 = faded edges, 1 = none; used
+     when the wall turns into the projects showcase) */
+  --fade: rgb(0 0 0 / var(--wall-m));
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, #000 14%, #000 88%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    linear-gradient(to right, var(--fade) 0%, #000 14%, #000 88%, var(--fade) 100%),
+    linear-gradient(to bottom, var(--fade) 0%, #000 14%, #000 86%, var(--fade) 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to right, transparent 0%, #000 14%, #000 88%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    linear-gradient(to right, var(--fade) 0%, #000 14%, #000 88%, var(--fade) 100%),
+    linear-gradient(to bottom, var(--fade) 0%, #000 14%, #000 86%, var(--fade) 100%);
   mask-composite: intersect;
 }
 
@@ -495,11 +498,11 @@
     inset: 0;
     height: auto;
     -webkit-mask-image:
-      linear-gradient(to right, transparent 0%, #000 16%),
-      linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+      linear-gradient(to right, var(--fade) 0%, #000 16%),
+      linear-gradient(to bottom, #000 0%, #000 80%, var(--fade) 100%);
     mask-image:
-      linear-gradient(to right, transparent 0%, #000 16%),
-      linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+      linear-gradient(to right, var(--fade) 0%, #000 16%),
+      linear-gradient(to bottom, #000 0%, #000 80%, var(--fade) 100%);
   }
   .wall-plane {
     inset: -28% -12% -28% 2%;
@@ -1048,4 +1051,147 @@
   .side-badge {
     transition: none;
   }
+}
+
+/* =====================================================================
+   The wall turns into the projects showcase (see home/wall-to-projects.js).
+   1. Everything else fades away and the wall swings forward until it lies flat
+      (its soft edges fade out, then it opens up past its own box).
+   2. The screenshots fly into the showcase rows, drawn in .w2p-layer.
+   ===================================================================== */
+@property --wall-m {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+html.w2p main > :not(.topnav):not(.intro),
+html.w2p .intro-copy,
+html.w2p .career-strip,
+html.w2p .wall-badge,
+html.w2p .to-top,
+html.w2p .read-progress,
+html.w2p .switch-scan {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s ease !important;
+}
+
+html.w2p body[data-page="home"] .intro-visual {
+  opacity: 1 !important;
+  z-index: 12;
+  transition: opacity 0.25s ease;
+}
+
+/* Phones and tablets: the wall sits in the page, so lift it above the dark backdrop */
+@media (max-width: 1199px) {
+  html.w2p body[data-page="home"] .intro-visual {
+    position: relative;
+  }
+}
+
+html.w2p .wall {
+  --wall-m: 1;
+  clip-path: inset(0);
+  transition: --wall-m 0.15s linear;
+}
+
+html.w2p .wall-track {
+  animation-play-state: paused !important;
+}
+
+html.w2p .wall-plane {
+  transform: none !important;
+  transition:
+    transform 0.38s cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 1.2s ease;
+}
+
+html.w2p-open .wall {
+  /* Open up and down only: wider than the screen would make phones zoom out */
+  overflow-x: clip;
+  overflow-y: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+  clip-path: inset(-100vh -100vw);
+  transition: clip-path 0.3s ease-in-out;
+}
+
+html.w2p-fly .intro-visual {
+  visibility: hidden;
+}
+
+/* The dark backdrop behind the animation (also used on the projects page, where it
+   fades away; see pages/projects.js) */
+.w2p-dark {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgb(40 52 96 / 0.55), transparent 70%), #080b16;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+html.w2p .w2p-dark {
+  opacity: 1;
+}
+
+/* The showcase rows the screenshots fly into: the projects page's own markup and
+   styles, placed exactly where the projects page will draw them */
+.w2p-layer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 13;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.w2p-layer .w2p-pm {
+  position: absolute;
+  left: 0;
+  margin: 0;
+  overflow: visible;
+}
+
+.w2p-layer .pm-card {
+  transition: none;
+  will-change: transform, opacity;
+}
+
+/* Light captions on the dark backdrop (the projects page fades them back to normal) */
+.w2p-layer .pm-cap b {
+  color: #fff;
+}
+
+.w2p-layer .pm-cap span {
+  color: rgb(255 255 255 / 0.62);
+}
+
+.w2p-layer .pm-shot {
+  position: relative;
+}
+
+.w2p-from {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.w2p-ghost {
+  position: absolute;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.w2p-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
 }

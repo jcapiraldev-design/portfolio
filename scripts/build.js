@@ -218,7 +218,12 @@ function buildPage(srcName, outName, manifest) {
     .split(",")
     .map((x) => x.trim())
     .filter(Boolean)
-    .map((file) => `<script type="module" src="/assets/js/${file}"></script>\n`)
+    // "blocking: render" in the page settings: the page waits for its script before
+    // it first appears (the projects page, so its showcase is there from the first frame)
+    .map(
+      (file) =>
+        `<script type="module" src="/assets/js/${file}"${s.blocking === "render" ? ' blocking="render"' : ""}></script>\n`,
+    )
     .join("");
 
   const isPublic = !/noindex/i.test(s.robots || "");

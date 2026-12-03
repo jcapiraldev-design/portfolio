@@ -4,6 +4,7 @@
  */
 import { initProjectsMarquee } from "./projects-marquee.js";
 import { projects } from "../data/projects.js";
+import { newestFirst, takeHandoff } from "../components/showcase-geometry.js";
 
 function initProjectsPage() {
   // The moving showcase shows every project that matches the filters
@@ -79,9 +80,7 @@ function initProjectsPage() {
   function sorted(list) {
     return list.slice().sort(function (a, b) {
       if (state.sort === "name") return a.name.localeCompare(b.name);
-      var ya = Number(a.year) || 0,
-        yb = Number(b.year) || 0;
-      return yb - ya || a.name.localeCompare(b.name);
+      return newestFirst(a, b);
     });
   }
 
@@ -131,6 +130,36 @@ function initProjectsPage() {
   });
 
   render();
+  arriveFromWall();
+}
+
+/*
+ * Arriving from the homepage wall (see home/wall-to-projects.js): the wall has
+ * already turned into these rows, centered on a dark screen. The page opens with the
+ * rows in that same spot and the same dark backdrop; the dark fades away while the
+ * rows glide down into place and the heading, search, and filters fade in above them.
+ */
+function arriveFromWall() {
+  var handoff = takeHandoff();
+  if (!handoff) return;
+  var root = document.documentElement;
+  root.classList.add("from-wall");
+  var dark = document.createElement("div");
+  dark.className = "w2p-dark is-leaving";
+  dark.setAttribute("aria-hidden", "true");
+  document.body.appendChild(dark);
+  var pm = document.getElementById("pm");
+  var dy = handoff.top - (pm.getBoundingClientRect().top + window.scrollY);
+  if (Math.abs(dy) > 1 && pm.animate) {
+    pm.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], {
+      duration: 700,
+      easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+    });
+  }
+  setTimeout(function () {
+    root.classList.remove("from-wall");
+    if (dark.parentNode) dark.parentNode.removeChild(dark);
+  }, 1300);
 }
 
 initProjectsPage();
