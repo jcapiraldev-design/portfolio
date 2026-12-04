@@ -51,6 +51,9 @@ export function initProjectsMarquee() {
   var spotLink = document.getElementById("pm-spot-link");
   var closeBtn = document.getElementById("pm-spot-close");
   if (!section || !rowsEl || !spot || !spotLink) return { update: function () {} };
+  // The centered card is fixed to the screen, so it lives outside the showcase
+  // (whose faded edges would otherwise clip it)
+  document.body.appendChild(spot);
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var list = [];
@@ -308,27 +311,31 @@ export function initProjectsMarquee() {
     document.getElementById("pm-spot-name").textContent = p.name;
     document.getElementById("pm-spot-role").textContent = p.role || "";
 
-    // Center within the part of the showcase that's visible on screen
-    var box = section.getBoundingClientRect();
-    // Below anything fixed at the top of the screen (the phone header, or the top bar)
+    // Center on the part of <main> that's on screen (beside the sidebar, and below
+    // the fixed header on phones)
+    var vh = window.innerHeight;
     var covered = 0;
     Array.prototype.forEach.call(document.querySelectorAll(".side, .topnav"), function (el) {
       var pos = getComputedStyle(el).position;
       if (pos !== "fixed" && pos !== "sticky") return;
       var r0 = el.getBoundingClientRect();
-      if (r0.top <= 1 && r0.bottom < window.innerHeight / 2) covered = Math.max(covered, r0.bottom);
+      if (r0.top <= 1 && r0.bottom < vh / 2) covered = Math.max(covered, r0.bottom);
     });
-    var visTop = Math.max(box.top, covered);
-    var visBottom = Math.min(box.bottom, window.innerHeight);
+    var main = (section.closest && section.closest("main")) || document.querySelector("main") || section;
+    var mb = main.getBoundingClientRect();
+    var centerX = mb.left + mb.width / 2;
+    var visTop = Math.max(mb.top, covered);
+    var visBottom = Math.min(mb.bottom, vh);
     var centerY = (visTop + visBottom) / 2;
-    var halfH = (spot.offsetHeight || 400) / 2 + 12;
-    centerY = Math.min(Math.max(centerY, box.top + halfH), box.bottom - halfH);
-    spot.style.top = centerY - box.top + "px";
+    var halfH = (spot.offsetHeight || 400) / 2;
+    if (centerY - halfH < covered + 12) centerY = Math.min(covered + 12 + halfH, vh - halfH);
+    spot.style.left = centerX + "px";
+    spot.style.top = centerY + "px";
 
     // Glide from the clicked card's position to the center
     var r = cardEl.getBoundingClientRect();
     var spotW = spot.offsetWidth || 420;
-    var dx = r.left + r.width / 2 - (box.left + box.width / 2);
+    var dx = r.left + r.width / 2 - centerX;
     var dy = r.top + r.height / 2 - centerY;
     spot.classList.remove("is-open");
     spot.style.transition = "none";
@@ -601,6 +608,16 @@ export function initProjectsMarquee() {
   document.addEventListener("pointerdown", function (e) {
     if (current && !spot.contains(e.target) && !rowsEl.contains(e.target)) hideSpot();
   });
+  // Scrolled away from the showcase: the centered card closes
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!current) return;
+      var b = section.getBoundingClientRect();
+      if (b.bottom < 0 || b.top > window.innerHeight) hideSpot();
+    },
+    { passive: true },
+  );
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && current) {
       hideSpot();
