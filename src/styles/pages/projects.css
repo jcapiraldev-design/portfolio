@@ -625,6 +625,37 @@
   opacity: 0;
 }
 
+/* Filtering: the cards fly into the new rows (see morphTo in projects-marquee.js) */
+.pm.is-morphing .pm-rows {
+  pointer-events: none;
+}
+
+.pm-ghosts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pm-shot {
+  position: relative;
+}
+
+.pm-from {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.pm-from-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
 /* Too few projects to fill a row: still cards, centered */
 .pm.pm-static {
   overflow: visible;

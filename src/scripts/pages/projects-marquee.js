@@ -17,6 +17,10 @@
  *     before settling back to the cruising speed. The rows also slow down while the
  *     mouse is over them, so cards are easy to aim at.
  *   - "Reduce motion": the rows stay still and can be scrolled sideways.
+ *   - Filtering: the cards on screen fly into the new rows (the same movement as the
+ *     homepage wall turning into this showcase). A project still in the results
+ *     flies to its new place, other cards turn into the nearest new project on the
+ *     way, and cards left over fade where they were.
  *
  * Returns { update(list) }, which pages/projects.js calls whenever the results change.
  */
@@ -44,6 +48,21 @@ function thumbImage(src) {
   return src.replace(/\/projects\/([^/]+)$/, "/projects/thumbs/$1");
 }
 
+function easeInOut(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+function mix(a, b, t) {
+  return a + (b - a) * t;
+}
+function ramp(t, a, b) {
+  return Math.max(0, Math.min(1, (t - a) / (b - a)));
+}
+function wait(ms) {
+  return new Promise(function (r) {
+    setTimeout(r, ms);
+  });
+}
+
 export function initProjectsMarquee() {
   var section = document.getElementById("pm");
   var rowsEl = document.getElementById("pm-rows");
@@ -66,6 +85,7 @@ export function initProjectsMarquee() {
   var current = null;
   var opener = null;
   var openedAt = 0;
+  var morph = null; // the filter animation in progress (see morphTo)
 
   /* ---------- Full width beside the sidebar (the whole screen on phones) ---------- */
   function fullWidth() {
@@ -192,6 +212,12 @@ export function initProjectsMarquee() {
 
   function frame(t) {
     if (!running) return;
+    if (morph) {
+      // The filter animation is moving the cards; the rows pick up when it ends
+      last = 0;
+      requestAnimationFrame(frame);
+      return;
+    }
     var dt = last ? Math.min((t - last) / 1000, 0.05) : 0;
     last = t;
     var focused = section.classList.contains("is-focused");
@@ -625,6 +651,291 @@ export function initProjectsMarquee() {
     }
   });
 
+  /* ---------- Filtering: the cards fly into the new rows ---------- */
+
+  // Moving rows before and after, on screen, with motion allowed
+  function canMorph() {
+    if (reduceMotion || !visible || !rows.length || !list.length) return false;
+    if (rowCount(list.length, metrics.width) === 0) return false;
+    var b = section.getBoundingClientRect();
+    return b.bottom > 0 && b.top < window.innerHeight;
+  }
+
+  function morphTo() {
+    endMorph();
+    var secBox = section.getBoundingClientRect();
+    var oldH = section.offsetHeight;
+    var width = metrics.width;
+    var cardW = metrics.cardW;
+    var step = cardW + (metrics.gap || 40);
+    var shotH = (cardW * 10) / 16;
+
+    // 1. The cards on screen now, exactly as they are drawn
+    var sources = [];
+    var oldRows = [];
+    rows.forEach(function (row) {
+      var rb = row.el.getBoundingClientRect();
+      var count = row.cards.length;
+      for (var i = 0; i < count; i++) {
+        var el = row.cards[i];
+        if (el.__hidden) continue;
+        var at = placeCard(row.shape, i, count, row.offset, width, cardW, step);
+        if (!at || Math.abs(at.d) > 1.15) continue;
+        var img = el.querySelector(".pm-shot img");
+        sources.push({
+          el: el,
+          url: el.getAttribute("href"),
+          src: img ? img.currentSrc || img.src || "" : "",
+          cap: el.querySelector(".pm-cap"),
+          at: at,
+          rowX: rb.left,
+          rowY: rb.top,
+          cx: rb.left + at.tx + cardW / 2,
+          cy: rb.top + shotH / 2,
+        });
+      }
+      oldRows.push({
+        el: row.el,
+        top: rb.top - secBox.top,
+        left: rb.left - secBox.left,
+        w: rb.width,
+        h: rb.height,
+      });
+    });
+
+    // 2. The new rows (held still while the cards fly in)
+    var m = { cards: [], ghosts: null, raf: 0 };
+    morph = m;
+    section.classList.add("is-morphing");
+    section.style.minHeight = oldH + "px"; // no jump below until the cards land
+    build();
+    width = metrics.width;
+    cardW = metrics.cardW;
+    step = cardW + (metrics.gap || 40);
+    shotH = (cardW * 10) / 16;
+    var targets = m.cards;
+    rows.forEach(function (row) {
+      var rb = row.el.getBoundingClientRect();
+      var count = row.cards.length;
+      for (var i = 0; i < count; i++) {
+        var el = row.cards[i];
+        var at = placeCard(row.shape, i, count, 0, width, cardW, step);
+        if (!at) {
+          el.style.display = "none";
+          el.__hidden = true;
+          continue;
+        }
+        var img = el.querySelector("img[data-src]");
+        if (img && !el.__loaded) img.src = img.getAttribute("data-src");
+        el.__loaded = true;
+        el.__x = at.tx;
+        el.style.transition = "none";
+        if (at.z != null) {
+          el.style.zIndex = at.z;
+          el.__z = at.z;
+        }
+        targets.push({
+          el: el,
+          url: el.getAttribute("href"),
+          img: img,
+          shot: el.querySelector(".pm-shot"),
+          cap: el.querySelector(".pm-cap"),
+          at: at,
+          rowX: rb.left,
+          rowY: rb.top,
+          cx: rb.left + at.tx + cardW / 2,
+          cy: rb.top + shotH / 2,
+        });
+      }
+    });
+
+    // 3. Who flies where: closest to the middle first. A project that stays flies
+    //    from where it was; other cards take the nearest card on screen
+    var order = targets.slice().sort(function (a, b) {
+      return Math.abs(a.at.d) - Math.abs(b.at.d);
+    });
+    var free = sources.slice();
+    function nearest(c, sameOnly) {
+      var best = -1;
+      var bestD = Infinity;
+      free.forEach(function (s, k) {
+        if (sameOnly && s.url !== c.url) return;
+        var dx = s.cx - c.cx;
+        var dy = s.cy - c.cy;
+        var dist = dx * dx + dy * dy;
+        if (dist < bestD) {
+          bestD = dist;
+          best = k;
+        }
+      });
+      return best < 0 ? null : free.splice(best, 1)[0];
+    }
+    order.forEach(function (c, rank) {
+      c.delay = Math.min(rank * 10, 160);
+      c.from = nearest(c, true);
+      if (c.from) c.same = true;
+    });
+    order.forEach(function (c) {
+      if (c.from || Math.abs(c.at.d) > 1.1 || !free.length) return;
+      c.from = nearest(c, false);
+    });
+
+    targets.forEach(function (c) {
+      if (c.from) {
+        // Start exactly where the old card is drawn: same place, size, and turn
+        c.start = {
+          x: c.from.rowX + c.from.at.tx - c.rowX,
+          y: c.from.rowY - c.rowY,
+          turn: c.from.at.turn,
+          scale: c.from.at.scale,
+        };
+        if (!c.same) {
+          // The old card's screenshot and caption turn into this project's on the way
+          if (c.from.src) {
+            var fi = document.createElement("img");
+            fi.className = "pm-from";
+            fi.alt = "";
+            fi.src = c.from.src;
+            c.shot.appendChild(fi);
+            c.fromImg = fi;
+          }
+          if (c.from.cap) {
+            var fc = c.from.cap.cloneNode(true);
+            fc.classList.add("pm-from-cap");
+            fc.style.top = c.cap.offsetTop + "px";
+            c.el.appendChild(fc);
+            c.fromCap = fc;
+          }
+        }
+      } else {
+        // Nothing to come from: grows in where it lands
+        c.start = { x: c.at.tx, y: 24, turn: c.at.turn, scale: c.at.scale * 0.7 };
+      }
+      drawMorph(c, 0);
+    });
+
+    // 4. Cards left over fade away where they were
+    var leftover = free.map(function (s) {
+      return s.el;
+    });
+    if (leftover.length) {
+      var wrap = document.createElement("div");
+      wrap.className = "pm-ghosts";
+      wrap.setAttribute("aria-hidden", "true");
+      oldRows.forEach(function (r) {
+        Array.prototype.forEach.call(r.el.querySelectorAll(".pm-card"), function (el) {
+          if (leftover.indexOf(el) < 0) el.parentNode.removeChild(el);
+        });
+        if (!r.el.querySelector(".pm-card")) return;
+        r.el.style.position = "absolute";
+        r.el.style.left = r.left + "px";
+        r.el.style.top = r.top + "px";
+        r.el.style.width = r.w + "px";
+        r.el.style.height = r.h + "px";
+        r.el.style.margin = "0";
+        wrap.appendChild(r.el);
+      });
+      section.insertBefore(wrap, section.firstChild);
+      m.ghosts = wrap;
+      leftover.forEach(function (el) {
+        el.style.transition = "none";
+        if (el.animate) {
+          el.animate(
+            [
+              { opacity: 1, transform: el.style.transform },
+              { opacity: 0, transform: el.style.transform + " scale(0.9)" },
+            ],
+            { duration: 420, easing: "ease-out", fill: "forwards" },
+          );
+        } else {
+          el.style.opacity = "0";
+        }
+      });
+    }
+
+    // 5. Fly (once the new screenshots near the middle are ready, briefly)
+    var DURATION = 650;
+    var lastDelay = 0;
+    targets.forEach(function (c) {
+      lastDelay = Math.max(lastDelay, c.delay);
+    });
+    var ready = targets
+      .filter(function (c) {
+        return c.img && Math.abs(c.at.d) < 1.1 && c.img.decode;
+      })
+      .map(function (c) {
+        return c.img.decode().catch(function () {});
+      });
+    Promise.race([Promise.all(ready), wait(260)]).then(function () {
+      if (morph !== m) return;
+      var startT = performance.now();
+      function tick(now) {
+        if (morph !== m) return;
+        var t = now - startT;
+        targets.forEach(function (c) {
+          drawMorph(c, Math.max(0, Math.min(1, (t - c.delay) / DURATION)));
+        });
+        if (t < DURATION + lastDelay) m.raf = requestAnimationFrame(tick);
+        else endMorph();
+      }
+      m.raf = requestAnimationFrame(tick);
+    });
+  }
+
+  function drawMorph(c, t) {
+    var e = easeInOut(t);
+    var s = c.start;
+    var x = mix(s.x, c.at.tx, e);
+    var y = mix(s.y, 0, e);
+    c.el.style.transform =
+      "translate3d(" +
+      x.toFixed(2) +
+      "px, " +
+      y.toFixed(2) +
+      "px, 0) rotateY(" +
+      mix(s.turn, c.at.turn, e).toFixed(2) +
+      "deg) scale(" +
+      mix(s.scale, c.at.scale, e).toFixed(4) +
+      ")";
+    if (c.from) {
+      if (c.fromImg) c.fromImg.style.opacity = (1 - ramp(t, 0.3, 0.8)).toFixed(3);
+      if (c.fromCap) {
+        c.fromCap.style.opacity = (1 - ramp(t, 0, 0.45)).toFixed(3);
+        c.cap.style.opacity = ramp(t, 0.4, 1).toFixed(3);
+      }
+    } else {
+      c.el.style.opacity = ramp(t, 0.25, 0.85).toFixed(3);
+      c.cap.style.opacity = ramp(t, 0.6, 1).toFixed(3);
+    }
+  }
+
+  // Ends the filter animation (also when the filter changes again mid-flight)
+  function endMorph() {
+    var m = morph;
+    if (!m) return;
+    morph = null;
+    cancelAnimationFrame(m.raf);
+    m.cards.forEach(function (c) {
+      if (c.fromImg && c.fromImg.parentNode) c.fromImg.parentNode.removeChild(c.fromImg);
+      if (c.fromCap && c.fromCap.parentNode) c.fromCap.parentNode.removeChild(c.fromCap);
+      c.el.style.opacity = "";
+      c.el.style.transition = "";
+      c.cap.style.opacity = "";
+    });
+    if (m.ghosts && m.ghosts.parentNode) m.ghosts.parentNode.removeChild(m.ghosts);
+    section.classList.remove("is-morphing");
+    // The showcase eases to its new height (fewer rows, for example)
+    var oldH = section.offsetHeight;
+    section.style.minHeight = "";
+    var newH = section.offsetHeight;
+    if (Math.abs(newH - oldH) > 2 && section.animate) {
+      section.animate([{ height: oldH + "px" }, { height: newH + "px" }], {
+        duration: 350,
+        easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+      });
+    }
+  }
+
   /* ---------- Called by the projects page whenever results change ---------- */
   function update(next) {
     var nextKey = next
@@ -637,8 +948,11 @@ export function initProjectsMarquee() {
     list = next.filter(function (p) {
       return p.image;
     });
-    if (rowsEl.children.length && !reduceMotion) {
-      // A quick fade between result sets
+    if (rowsEl.children.length && canMorph()) {
+      morphTo();
+    } else if (rowsEl.children.length && !reduceMotion) {
+      endMorph();
+      // A quick fade between result sets (to or from a few still cards)
       section.classList.add("is-changing");
       setTimeout(function () {
         build();
@@ -647,6 +961,7 @@ export function initProjectsMarquee() {
         });
       }, 180);
     } else {
+      endMorph();
       build();
     }
   }

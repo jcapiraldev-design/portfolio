@@ -9,6 +9,7 @@
   --f-line: rgba(255, 255, 255, 0.1);
   --f-strong: #ffffff;
   --f-mint: #5fd0a8;
+  --f-accent: #8f9bff;
 
   margin-top: 56px;
   padding: 0 0 calc(24px + env(safe-area-inset-bottom, 0px));
@@ -260,22 +261,6 @@ body[data-page="home"] .footer-cta {
   transition: color 0.2s ease;
 }
 
-.footer-nav a[aria-current="page"] {
-  color: var(--f-strong);
-}
-
-.footer-nav a[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: -14px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border-radius: 50%;
-  background: var(--f-mint);
-}
-
 /* Links get an underline that grows from the left */
 .footer-nav a::after,
 .footer-links a::after {
@@ -300,6 +285,20 @@ body[data-page="home"] .footer-cta {
   .footer-links a:hover::after {
     transform: scaleX(1);
   }
+}
+
+/* The current page: white text with a steady periwinkle underline (the panel's
+   accent color), instead of a dot */
+.footer-nav a[aria-current="page"] {
+  color: var(--f-strong);
+}
+
+.footer-nav a[aria-current="page"]::after {
+  height: 2px;
+  bottom: -3px;
+  border-radius: 2px;
+  background: var(--f-accent);
+  transform: none;
 }
 
 /* ---------- Lighthouse scores ---------- */
@@ -450,6 +449,8 @@ main:has(#load-more[hidden]) + .site-footer {
   column-gap: 80px;
   row-gap: 9px;
   align-items: start;
+  /* Each link is only as wide as its text, so its underline matches the text */
+  justify-items: start;
 }
 
 .footer-nav .footer-label {
